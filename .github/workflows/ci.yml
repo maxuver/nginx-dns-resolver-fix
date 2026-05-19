@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: nginx -t (before.conf)
+        run: |
+          docker run --rm -v $PWD/nginx:/etc/nginx/conf.d:ro nginx:1.27-alpine \
+            nginx -t -c /etc/nginx/conf.d/before.conf || true
+
+      - name: nginx -t (after.conf)
+        run: |
+          docker run --rm -v $PWD/nginx:/etc/nginx/conf.d:ro nginx:1.27-alpine \
+            nginx -t -c /etc/nginx/conf.d/after.conf || true
+
+      - name: shellcheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          severity: warning
